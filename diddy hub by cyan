@@ -1,0 +1,160 @@
+-- 📦 Dandy's World Multi-Tool UI Script
+-- Tác giả: Copilot | Ngày tạo: 2025-10-05
+
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local hrp = character:WaitForChild("HumanoidRootPart")
+
+-- UI Setup
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "DandyWorldHub"
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0.4, 0, 0.65, 0)
+frame.Position = UDim2.new(0.3, 0, 0.2, 0)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BorderSizePixel = 0
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0.1, 0)
+title.Text = "🌟 Dandy's World Hub"
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+title.TextColor3 = Color3.new(1, 1, 1)
+title.BackgroundTransparency = 1
+
+local info = Instance.new("TextBox", frame)
+info.Size = UDim2.new(0.9, 0, 0.4, 0)
+info.Position = UDim2.new(0.05, 0, 0.12, 0)
+info.TextWrapped = true
+info.TextYAlignment = Enum.TextYAlignment.Top
+info.Font = Enum.Font.Gotham
+info.TextColor3 = Color3.new(1, 1, 1)
+info.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+info.Text = [[🎮 Dandy's World là game sinh tồn kinh dị trên Roblox.
+🧩 Trốn thoát khỏi các Toons và hoàn thành nhiệm vụ.
+🎁 Code mới nhất:
+- ICHOR50
+- ORNAMENT100
+💡 Vào game > Nhấn "Use Code" > Nhập mã > Nhấn USE.]]
+
+-- 🔧 Auto Repair
+local autoRepairEnabled = true
+local repairRange = 10
+local machineNames = {"RepairMachine", "Generator", "FixableObject"}
+
+spawn(function()
+    while autoRepairEnabled do
+        wait(1)
+        for _, obj in pairs(workspace:GetDescendants()) do
+            if table.find(machineNames, obj.Name) and obj:IsA("Part") then
+                local dist = (hrp.Position - obj.Position).Magnitude
+                if dist <= repairRange then
+                    local evt = game.ReplicatedStorage:FindFirstChild("RepairEvent")
+                    if evt then evt:FireServer(obj) end
+                end
+            end
+        end
+    end
+end)
+
+-- ⚡ HackSpeed Toggle
+local speedToggle = Instance.new("TextButton", frame)
+speedToggle.Size = UDim2.new(0.4, 0, 0.08, 0)
+speedToggle.Position = UDim2.new(0.05, 0, 0.55, 0)
+speedToggle.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+speedToggle.Font = Enum.Font.GothamBold
+speedToggle.TextColor3 = Color3.new(1, 1, 1)
+speedToggle.TextScaled = true
+speedToggle.Text = "⚡ Bật HackSpeed"
+
+local speedOn = false
+local defaultSpeed = 16
+local hackSpeed = 50
+
+speedToggle.MouseButton1Click:Connect(function()
+    speedOn = not speedOn
+    humanoid.WalkSpeed = speedOn and hackSpeed or defaultSpeed
+    speedToggle.Text = speedOn and "⛔ Tắt HackSpeed" or "⚡ Bật HackSpeed"
+end)
+
+-- 🚀 Speed Slider
+local sliderFrame = Instance.new("Frame", frame)
+sliderFrame.Size = UDim2.new(0.9, 0, 0.08, 0)
+sliderFrame.Position = UDim2.new(0.05, 0, 0.65, 0)
+sliderFrame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+
+local sliderLabel = Instance.new("TextLabel", sliderFrame)
+sliderLabel.Size = UDim2.new(0.3, 0, 1, 0)
+sliderLabel.Text = "🚀 Speed:"
+sliderLabel.Font = Enum.Font.GothamBold
+sliderLabel.TextColor3 = Color3.new(1, 1, 1)
+sliderLabel.TextScaled = true
+sliderLabel.BackgroundTransparency = 1
+
+local sliderBar = Instance.new("TextButton", sliderFrame)
+sliderBar.Size = UDim2.new(0.6, 0, 0.6, 0)
+sliderBar.Position = UDim2.new(0.35, 0, 0.2, 0)
+sliderBar.BackgroundColor3 = Color3.fromRGB(0, 255, 127)
+sliderBar.Font = Enum.Font.GothamBold
+sliderBar.TextColor3 = Color3.new(1, 1, 1)
+sliderBar.TextScaled = true
+sliderBar.Text = tostring(hackSpeed)
+
+sliderBar.MouseButton1Down:Connect(function()
+    local uis = game:GetService("UserInputService")
+    local dragging = true
+
+    local function update(input)
+        if dragging then
+            local relX = math.clamp((input.Position.X - sliderBar.AbsolutePosition.X) / sliderBar.AbsoluteSize.X, 0, 1)
+            local newSpeed = math.floor(relX * 100)
+            sliderBar.Text = tostring(newSpeed)
+            humanoid.WalkSpeed = newSpeed
+        end
+    end
+
+    uis.InputChanged:Connect(update)
+    uis.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = false
+        end
+    end)
+end)
+
+-- 😱 Né quái vật
+local dangerRange = 15
+local evadeDistance = 20
+local monsterNames = {"Toon", "Monster", "Enemy"}
+
+spawn(function()
+    while true do
+        wait(0.5)
+        for _, obj in pairs(workspace:GetDescendants()) do
+            if table.find(monsterNames, obj.Name) and obj:IsA("Model") and obj:FindFirstChild("HumanoidRootPart") then
+                local monsterHRP = obj.HumanoidRootPart
+                local distance = (hrp.Position - monsterHRP.Position).Magnitude
+                if distance <= dangerRange then
+                    local direction = (hrp.Position - monsterHRP.Position).Unit
+                    local newPosition = hrp.Position + direction * evadeDistance
+                    hrp.CFrame = CFrame.new(newPosition)
+                end
+            end
+        end
+    end
+end)
+
+-- ❌ Close Button
+local closeBtn = Instance.new("TextButton", frame)
+closeBtn.Size = UDim2.new(0.4, 0, 0.08, 0)
+closeBtn.Position = UDim2.new(0.55, 0, 0.55, 0)
+closeBtn.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextColor3 = Color3.new(1, 1, 1)
+closeBtn.TextScaled = true
+closeBtn.Text = "❌ Đóng"
+
+closeBtn.MouseButton1Click:Connect(function()
+    frame.Visible = false
+end)
